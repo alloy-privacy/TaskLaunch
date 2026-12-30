@@ -6,29 +6,38 @@ on:
     paths:
       - 'video/**'
       - 'lib/documentary-timeline.ts'
+      - 'lib/timeline-schema.ts'
+      - 'lib/timeline-utils.ts'
+      - 'data/asset-manifest.json'
       - 'public/**'
       - '.github/workflows/render-video.yml'
   workflow_dispatch:
     inputs:
-      fps:
-        description: 'Output frame rate (30 or 60)'
-        required: false
-        default: '30'
-        type: choice
-        options:
-          - '30'
-          - '60'
       crf:
-        description: 'H.264 quality (lower = higher quality)'
+        description: 'H.264 quality (16=crisp, 18=balanced, 22=smaller/faster)'
         required: false
         default: '18'
+      runner:
+        description: 'GitHub runner image (switch if one queue is slow)'
+        required: false
+        default: 'ubuntu-24.04'
+        type: choice
+        options:
+          - 'ubuntu-24.04'
+          - 'ubuntu-latest'
+          - 'ubuntu-22.04'
+
+# Cancel older queued runs on the same branch so runners do not pile up
+concurrency:
+  group: render-video-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   render-mp4:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.inputs.runner || 'ubuntu-24.04' }}
     timeout-minutes: 60
 
     steps:
@@ -39,15 +48,49 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Install system media & Chromium dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2t64 || \
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2
 
-      - name: Install npm dependencies
-        run: npm ci
+      - name: Install dependencies (supports bun.lock or package-lock.json)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --legacy-peer-deps --no-audit --no-fund
+          fi
+
+      - name: Ensure Remotion headless Chromium browser
+        run: npx remotion browser ensure
 
       - name: Verify local offline assets before render (zero external API calls)
         run: npx tsx --test lib/timeline.test.ts
@@ -55,12 +98,13 @@ jobs:
       - name: Render 1080p H.264 MP4 from local assets
         run: |
           mkdir -p out
-          FPS="${{ github.event.inputs.fps || '30' }}"
           CRF="${{ github.event.inputs.crf || '18' }}"
           npx remotion render video/index.ts TechDocumentary2026 out/final-video.mp4 \
             --codec=h264 \
             --pixel-format=yuv420p \
             --crf="$CRF" \
+            --gl=swangle \
+            --timeout=120000 \
             --concurrency=100%
 
       - name: Upload final-video.mp4 artifact

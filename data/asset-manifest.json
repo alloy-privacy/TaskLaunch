@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T21:06:33.979Z",
+  "generatedAt": "2026-12-30T21:40:37.843Z",
   "voiceover": {
     "publicPath": "/assets/aistudio/voiceover_e3c0d16d.mp3",
     "durationSec": 292.3523,
@@ -668,6 +668,124 @@
       "bytes": 6731,
       "source": "Mixkit SFX Archive",
       "credit": "Data Counter Tick",
+      "verified": true
+    },
+    {
+      "id": "keyboard-type",
+      "label": "Mechanical Keyboard Typing",
+      "localPath": "/sfx/keyboard-type.mp3",
+      "durationSec": 2.85,
+      "bytes": 46019,
+      "source": "Mixkit SFX Archive",
+      "credit": "Mixkit keyboard-type",
+      "verified": true
+    },
+    {
+      "id": "keyboard-single",
+      "label": "Single Keystroke Tap",
+      "localPath": "/sfx/keyboard-single.mp3",
+      "durationSec": 0.5,
+      "bytes": 8403,
+      "source": "Mixkit SFX Archive",
+      "credit": "Mixkit keyboard-single",
+      "verified": true
+    }
+  ],
+  "videos": [
+    {
+      "id": "broll-datacenter",
+      "localPath": "/assets/videos/broll-datacenter.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 324831,
+      "source": "Pexels Video",
+      "credit": "Dima Krivoy",
+      "category": "ai",
+      "verified": true
+    },
+    {
+      "id": "broll-coding",
+      "localPath": "/assets/videos/broll-coding.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 468548,
+      "source": "Pexels Video",
+      "credit": "Anete Lusina",
+      "category": "ai",
+      "verified": true
+    },
+    {
+      "id": "broll-robotics",
+      "localPath": "/assets/videos/broll-robotics.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 970597,
+      "source": "Pexels Video",
+      "credit": "Usman AbdulrasheedGambo",
+      "category": "robotics",
+      "verified": true
+    },
+    {
+      "id": "broll-warehouse",
+      "localPath": "/assets/videos/broll-warehouse.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 101064,
+      "source": "Pexels Video",
+      "credit": "Miguel Á. Padriñán",
+      "category": "robotics",
+      "verified": true
+    },
+    {
+      "id": "broll-chip",
+      "localPath": "/assets/videos/broll-chip.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 478506,
+      "source": "Pexels Video",
+      "credit": "Tima Miroshnichenko",
+      "category": "hardware",
+      "verified": true
+    },
+    {
+      "id": "broll-quantum",
+      "localPath": "/assets/videos/broll-quantum.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 174766,
+      "source": "Pexels Video",
+      "credit": "Brecht Corbeel",
+      "category": "quantum",
+      "verified": true
+    },
+    {
+      "id": "broll-network",
+      "localPath": "/assets/videos/broll-network.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 760059,
+      "source": "Pexels Video",
+      "credit": "TP Motion",
+      "category": "security",
+      "verified": true
+    },
+    {
+      "id": "broll-earth",
+      "localPath": "/assets/videos/broll-earth.mp4",
+      "width": 1280,
+      "height": 720,
+      "durationSec": 6,
+      "bytes": 222180,
+      "source": "Pexels Video",
+      "credit": "Pixabay",
+      "category": "outro",
       "verified": true
     }
   ]

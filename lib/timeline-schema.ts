@@ -14,10 +14,13 @@ export type SceneLayout =
   | 'split-compare'
   | 'metric-callout'
   | 'bar-chart'
+  | 'line-chart'
+  | 'architecture-diagram'
   | 'roadmap-grid'
   | 'brand-spotlight'
   | 'browser-benchmark'
   | 'browser-workflow'
+  | 'code-editor'
   | 'tablet-multitask'
   | 'quantum-architecture'
   | 'quote-thesis'
@@ -31,12 +34,14 @@ export type SfxCueId =
   | 'mouse-click'
   | 'camera-shutter'
   | 'riser-tension'
-  | 'data-tick';
+  | 'data-tick'
+  | 'keyboard-type'
+  | 'keyboard-single';
 
 export interface SfxCue {
   id: SfxCueId;
   offsetSec: number; // relative to scene start
-  volume: number; // strictly ducked between 0.15 and 0.30
+  volume: number; // strictly ducked between 0.10 and 0.35
 }
 
 export interface ChartDatum {
@@ -46,6 +51,27 @@ export interface ChartDatum {
   displayValue: string;
   color: string;
   highlight?: boolean;
+}
+
+export interface LineChartPoint {
+  label: string;
+  value: number;
+  displayValue?: string;
+}
+
+export interface DiagramNode {
+  step: string;
+  title: string;
+  detail: string;
+  accent?: string;
+}
+
+export interface CodeSnippetData {
+  fileName: string;
+  language: string;
+  lines: string[];
+  terminalTitle: string;
+  terminalLines: string[];
 }
 
 export interface SplitSide {
@@ -77,7 +103,9 @@ export interface SceneSegment {
   subheadline?: string;
   body?: string;
   narrationCue: string;
+  typingText?: boolean;
   image?: string;
+  video?: string; // local verified HD B-roll MP4
   secondaryImage?: string;
   logo?: string;
   secondaryLogos?: string[];
@@ -88,6 +116,10 @@ export interface SceneSegment {
   metricLabel?: string;
   metricContext?: string;
   chartData?: ChartDatum[];
+  lineSeries?: LineChartPoint[];
+  lineUnit?: string;
+  diagramNodes?: DiagramNode[];
+  codeSnippet?: CodeSnippetData;
   items?: Array<{ tag: string; title: string; detail: string; accent?: string }>;
   split?: [SplitSide, SplitSide];
   browserUrl?: string;
@@ -107,6 +139,7 @@ export interface DocumentaryChapter {
 }
 
 export interface DocumentaryProject {
+  id?: string;
   title: string;
   subtitle: string;
   fps: number;
@@ -115,6 +148,7 @@ export interface DocumentaryProject {
   durationSec: number;
   durationInFrames: number;
   audioSrc: string;
+  waveformPeaks?: number[];
   chapters: DocumentaryChapter[];
   scenes: SceneSegment[];
 }
@@ -127,6 +161,19 @@ export interface VerifiedImageAsset {
   bytes: number;
   source: string;
   credit: string;
+  category: string;
+  verified: boolean;
+}
+
+export interface VerifiedVideoAsset {
+  id: string;
+  localPath: string;
+  width: number;
+  height: number;
+  durationSec: number;
+  bytes: number;
+  source: string;
+  credit?: string;
   category: string;
   verified: boolean;
 }
@@ -164,6 +211,7 @@ export interface AssetManifest {
     waveformPeaks: number[];
   };
   images: VerifiedImageAsset[];
+  videos?: VerifiedVideoAsset[];
   logos: VerifiedLogoAsset[];
   sfx: VerifiedSfxAsset[];
 }

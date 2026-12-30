@@ -13,11 +13,13 @@ import type { DocumentaryProject, SceneSegment } from '../lib/timeline-schema';
 import { getChapterAtTime, secondsToFrames } from '../lib/timeline-utils';
 import { EditorialScene } from './EditorialScene';
 import { BrowserMockupScene } from './BrowserMockupScene';
+import { TypedText } from './TypedText';
 
 export interface DocumentaryCompositionProps {
   project: DocumentaryProject;
   sfxGain?: number;
   showSubtitles?: boolean;
+  typingEnabled?: boolean;
   muted?: boolean;
 }
 
@@ -27,7 +29,7 @@ const TransitionWrapper: React.FC<{
   children: React.ReactNode;
 }> = ({ scene, durationInFrames, children }) => {
   const frame = useCurrentFrame();
-  const inFrames = Math.min(10, Math.floor(durationInFrames * 0.25));
+  const inFrames = Math.min(9, Math.floor(durationInFrames * 0.25));
   const t = interpolate(frame, [0, Math.max(1, inFrames)], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -76,6 +78,7 @@ export const DocumentaryComposition: React.FC<DocumentaryCompositionProps> = ({
   project,
   sfxGain = 1,
   showSubtitles = true,
+  typingEnabled = true,
   muted = false,
 }) => {
   const frame = useCurrentFrame();
@@ -100,18 +103,26 @@ export const DocumentaryComposition: React.FC<DocumentaryCompositionProps> = ({
           <Sequence key={scene.id} from={from} durationInFrames={dur} name={scene.id}>
             <TransitionWrapper scene={scene} durationInFrames={dur}>
               {scene.mode === 'computer-ui' ? (
-                <BrowserMockupScene scene={scene} durationInFrames={dur} />
+                <BrowserMockupScene
+                  scene={scene}
+                  durationInFrames={dur}
+                  typingEnabled={typingEnabled}
+                />
               ) : (
-                <EditorialScene scene={scene} durationInFrames={dur} />
+                <EditorialScene
+                  scene={scene}
+                  durationInFrames={dur}
+                  typingEnabled={typingEnabled}
+                />
               )}
             </TransitionWrapper>
 
-            {/* Optional subtle lower-third caption synced to narration cue */}
+            {/* Typed lower-third caption synced to narration cue */}
             {showSubtitles && scene.narrationCue && (
               <div
                 style={{
                   position: 'absolute',
-                  bottom: 42,
+                  bottom: 38,
                   left: 0,
                   right: 0,
                   display: 'flex',
@@ -122,10 +133,10 @@ export const DocumentaryComposition: React.FC<DocumentaryCompositionProps> = ({
               >
                 <div
                   style={{
-                    maxWidth: 1180,
+                    maxWidth: 1220,
                     padding: '10px 26px',
                     borderRadius: 10,
-                    backgroundColor: 'rgba(5,7,11,0.72)',
+                    backgroundColor: 'rgba(5,7,11,0.78)',
                     border: '1px solid rgba(255,255,255,0.1)',
                     color: '#F1F5F9',
                     fontSize: 22,
@@ -135,7 +146,14 @@ export const DocumentaryComposition: React.FC<DocumentaryCompositionProps> = ({
                     fontFamily: 'var(--font-body), "Noto Sans Ethiopic", sans-serif',
                   }}
                 >
-                  {scene.narrationCue}
+                  <TypedText
+                    text={scene.narrationCue}
+                    enabled={typingEnabled}
+                    startFrame={0}
+                    durationFrames={Math.min(54, Math.floor(dur * 0.72))}
+                    cursorColor={scene.accentColor}
+                    showCursor={typingEnabled}
+                  />
                 </div>
               </div>
             )}
@@ -144,6 +162,9 @@ export const DocumentaryComposition: React.FC<DocumentaryCompositionProps> = ({
             {!muted &&
               sfxGain > 0 &&
               scene.sfx.map((cue, idx) => {
+                if (!typingEnabled && (cue.id === 'keyboard-type' || cue.id === 'keyboard-single')) {
+                  return null;
+                }
                 const sfxOffset = secondsToFrames(cue.offsetSec, fps);
                 const maxLen = Math.max(12, dur - sfxOffset + 15);
                 return (
@@ -189,8 +210,8 @@ export const DocumentaryComposition: React.FC<DocumentaryCompositionProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 28,
-            left: 44,
+            top: 26,
+            left: 42,
             display: 'flex',
             alignItems: 'center',
             gap: 12,
@@ -198,7 +219,7 @@ export const DocumentaryComposition: React.FC<DocumentaryCompositionProps> = ({
             pointerEvents: 'none',
             fontFamily: 'var(--font-mono), monospace',
             fontSize: 16,
-            color: 'rgba(241,245,249,0.72)',
+            color: 'rgba(241,245,249,0.75)',
             letterSpacing: '0.08em',
           }}
         >

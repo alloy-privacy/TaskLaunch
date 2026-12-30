@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Play, Square, Volume2, ImageIcon, Layers, Music } from 'lucide-react';
+import { Play, Square, Volume2, ImageIcon, Layers, Music, Film } from 'lucide-react';
 import type { AssetManifest } from '@/lib/timeline-schema';
 import { formatBytes } from '@/lib/timeline-utils';
 
@@ -9,7 +9,7 @@ interface AssetsVaultProps {
   manifest: AssetManifest | null;
 }
 
-type AssetTab = 'all' | 'images' | 'logos' | 'sfx';
+type AssetTab = 'all' | 'videos' | 'images' | 'logos' | 'sfx';
 
 export const AssetsVault: React.FC<AssetsVaultProps> = ({ manifest }) => {
   const [filter, setFilter] = useState<AssetTab>('all');
@@ -40,9 +40,15 @@ export const AssetsVault: React.FC<AssetsVaultProps> = ({ manifest }) => {
     );
   }
 
+  const videos = manifest.videos || [];
   const tabs: Array<{ id: AssetTab; label: string; count: number }> = [
-    { id: 'all', label: 'All Assets', count: manifest.images.length + manifest.logos.length + manifest.sfx.length },
-    { id: 'images', label: 'High-Res Photos', count: manifest.images.length },
+    {
+      id: 'all',
+      label: 'All Assets',
+      count: videos.length + manifest.images.length + manifest.logos.length + manifest.sfx.length,
+    },
+    { id: 'videos', label: 'HD B-Roll', count: videos.length },
+    { id: 'images', label: 'Photos', count: manifest.images.length },
     { id: 'logos', label: 'Brand SVGs', count: manifest.logos.length },
     { id: 'sfx', label: 'Real SFX', count: manifest.sfx.length },
   ];
@@ -55,11 +61,11 @@ export const AssetsVault: React.FC<AssetsVaultProps> = ({ manifest }) => {
             Local Verified Asset Vault
           </h1>
           <p className="mt-1.5 text-sm text-slate-400">
-            Zero external hotlinks · Every image passed the 1280px resolution gatekeeper · Real studio SFX downloaded offline.
+            Zero external hotlinks · HD B-roll loops · Resolution-gated photography (≥1280px) · Real studio &amp; typing SFX.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0D121B] p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-800 bg-[#0D121B] p-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -77,12 +83,59 @@ export const AssetsVault: React.FC<AssetsVaultProps> = ({ manifest }) => {
         </div>
       </div>
 
+      {/* Real HD Video B-Roll Section */}
+      {(filter === 'all' || filter === 'videos') && videos.length > 0 && (
+        <section className="mb-10">
+          <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-200">
+            <Film size={16} className="text-sky-400" />
+            <h2>Verified HD Video B-Roll Clips (H.264 Muted Loops)</h2>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {videos.map((vid) => (
+              <article
+                key={vid.id}
+                className="overflow-hidden rounded-xl border border-slate-800/90 bg-[#0C1119]"
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-black">
+                  <video
+                    src={vid.localPath}
+                    muted
+                    loop
+                    playsInline
+                    autoPlay
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <div className="truncate font-mono-tabular text-xs font-medium text-slate-100">
+                      {vid.id}
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400">
+                      <span>{vid.source}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-tabular">{vid.durationSec}s</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-tabular">{formatBytes(vid.bytes)}</span>
+                    </div>
+                  </div>
+                  <span className="font-mono-tabular text-[11px] font-medium text-sky-400 shrink-0">
+                    {vid.width}×{vid.height}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Real Studio SFX Section */}
       {(filter === 'all' || filter === 'sfx') && (
         <section className="mb-10">
           <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-200">
             <Music size={16} className="text-amber-400" />
-            <h2>Real Editing Sound Effects</h2>
+            <h2>Real Editing &amp; Mechanical Typing Sound Effects</h2>
           </div>
           <div className="overflow-x-auto rounded-xl border border-slate-800/90 bg-[#0C1119]">
             <table className="w-full min-w-[640px] text-left text-sm">
@@ -122,7 +175,7 @@ export const AssetsVault: React.FC<AssetsVaultProps> = ({ manifest }) => {
           </div>
           <p className="mt-2.5 flex items-center gap-1.5 text-xs text-slate-500">
             <Volume2 size={13} />
-            Mixed in Remotion at 0.16–0.25 ducked gain beneath the master voice-over track.
+            Mixed in Remotion at 0.13–0.25 ducked gain beneath the master voice-over track.
           </p>
         </section>
       )}
