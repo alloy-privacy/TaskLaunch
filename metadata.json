@@ -1,0 +1,6 @@
+{
+  "name": "Kinetix DocuStudio",
+  "description": "Autonomous documentary motion graphics and video-as-code production engine built on Remotion and Next.js.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

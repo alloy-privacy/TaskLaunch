@@ -1,0 +1,71 @@
+name: Render Documentary Video
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'video/**'
+      - 'lib/documentary-timeline.ts'
+      - 'public/**'
+      - '.github/workflows/render-video.yml'
+  workflow_dispatch:
+    inputs:
+      fps:
+        description: 'Output frame rate (30 or 60)'
+        required: false
+        default: '30'
+        type: choice
+        options:
+          - '30'
+          - '60'
+      crf:
+        description: 'H.264 quality (lower = higher quality)'
+        required: false
+        default: '18'
+
+permissions:
+  contents: read
+
+jobs:
+  render-mp4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout pre-built studio repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install system media & Chromium dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Verify local offline assets before render (zero external API calls)
+        run: npx tsx --test lib/timeline.test.ts
+
+      - name: Render 1080p H.264 MP4 from local assets
+        run: |
+          mkdir -p out
+          FPS="${{ github.event.inputs.fps || '30' }}"
+          CRF="${{ github.event.inputs.crf || '18' }}"
+          npx remotion render video/index.ts TechDocumentary2026 out/final-video.mp4 \
+            --codec=h264 \
+            --pixel-format=yuv420p \
+            --crf="$CRF" \
+            --concurrency=100%
+
+      - name: Upload final-video.mp4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video-1080p
+          path: out/final-video.mp4
+          retention-days: 30
